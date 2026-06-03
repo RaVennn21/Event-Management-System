@@ -26,6 +26,11 @@ export class RefundStatus {
         return new RefundStatus(value);
     }
 
+    // Reconstitute from persistence (trusted data, no validation)
+    public static reconstitute(value: string): RefundStatus {
+        return new RefundStatus(value);
+    }
+
     get value(): string {
         return this._value;
     }

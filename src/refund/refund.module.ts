@@ -8,47 +8,39 @@ import { ApproveRefundHandler } from './application/commands/approve-refund.hand
 import { RejectRefundHandler } from './application/commands/reject-refund.handler';
 import { MarkRefundPaidOutHandler } from './application/commands/mark-refund-paid-out.handler';
 
-const MockRefundRepositoryProvider = {
-  provide: 'IRefundRepository',
-  useValue: {
-    save: jest.fn(),
-    findById: jest.fn(),
-    findByBookingId: jest.fn(),
-  },
-};
+import { PrismaRefundRepository } from './infrastructure/repositories/prisma-refund.repository';
+import { BookingValidationService } from './infrastructure/services/booking-validation.service';
 
-const MockBookingValidationServiceProvider = {
-  provide: 'IBookingValidationService',
-  useValue: {
-    getBookingDetails: jest.fn().mockResolvedValue({
-      bookingId: 'test-booking',
-      isPaid: true,
-      isEventCancelled: false,
-      hasCheckedInTickets: false,
-      eventDate: new Date('2030-01-01'),
-    }),
-  },
-};
+const CommandHandlers = [
+  RequestRefundHandler,
+  ApproveRefundHandler,
+  RejectRefundHandler,
+  MarkRefundPaidOutHandler,
+];
 
+// Temporary mock until Step 3 (MockBankTransferService) is implemented
 const MockRefundPaymentServiceProvider = {
   provide: 'IRefundPaymentService',
   useValue: {
-    processPayout: jest.fn().mockResolvedValue('MOCK-PAYMENT-REF'),
+    processPayout: async () => `MOCK-TXN-${Date.now()}`,
   },
 };
 
 @Module({
   imports: [CqrsModule],
+  controllers: [RefundController],
   providers: [
     RefundService,
-    RequestRefundHandler,
-    ApproveRefundHandler,
-    RejectRefundHandler,
-    MarkRefundPaidOutHandler,
-    MockRefundRepositoryProvider,
-    MockBookingValidationServiceProvider,
+    ...CommandHandlers,
+    {
+      provide: 'IRefundRepository',
+      useClass: PrismaRefundRepository,
+    },
+    {
+      provide: 'IBookingValidationService',
+      useClass: BookingValidationService,
+    },
     MockRefundPaymentServiceProvider,
   ],
-  controllers: [RefundController],
 })
 export class RefundModule {}
