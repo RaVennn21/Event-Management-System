@@ -10,6 +10,7 @@ import { MarkRefundPaidOutHandler } from './application/commands/mark-refund-pai
 
 import { PrismaRefundRepository } from './infrastructure/repositories/prisma-refund.repository';
 import { BookingValidationService } from './infrastructure/services/booking-validation.service';
+import { MockBankTransferService } from './infrastructure/services/mock-bank-transfer.service';
 
 const CommandHandlers = [
   RequestRefundHandler,
@@ -17,14 +18,6 @@ const CommandHandlers = [
   RejectRefundHandler,
   MarkRefundPaidOutHandler,
 ];
-
-// Temporary mock until Step 3 (MockBankTransferService) is implemented
-const MockRefundPaymentServiceProvider = {
-  provide: 'IRefundPaymentService',
-  useValue: {
-    processPayout: async () => `MOCK-TXN-${Date.now()}`,
-  },
-};
 
 @Module({
   imports: [CqrsModule],
@@ -40,7 +33,10 @@ const MockRefundPaymentServiceProvider = {
       provide: 'IBookingValidationService',
       useClass: BookingValidationService,
     },
-    MockRefundPaymentServiceProvider,
+    {
+      provide: 'IRefundPaymentService',
+      useClass: MockBankTransferService,
+    },
   ],
 })
 export class RefundModule {}
