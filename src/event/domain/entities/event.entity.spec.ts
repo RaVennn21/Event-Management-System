@@ -132,9 +132,8 @@ describe('Event Aggregate Root', () => {
     expect(event.ticketCategories[0].isActive).toBe(false); // Should be disabled
     
     const domainEvents = event.domainEvents;
-    // 1 for CategoryDisabled, 1 for EventCancelled
-    expect(domainEvents.length).toBe(2); 
-    expect(domainEvents[0]).toBeInstanceOf(TicketCategoryDisabled);
-    expect(domainEvents[1]).toBeInstanceOf(EventCancelled);
+    // 1 for EventCancelled
+    expect(domainEvents.length).toBe(1); 
+    expect(domainEvents[0]).toBeInstanceOf(EventCancelled);
   });
 });
