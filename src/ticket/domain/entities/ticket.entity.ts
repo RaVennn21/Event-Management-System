@@ -27,6 +27,11 @@ export class TicketEntity {
     return new TicketEntity(props);
   }
 
+  // Reconstitute from persistence (no validation, trusted data)
+  public static reconstitute(props: TicketProps): TicketEntity {
+    return new TicketEntity(props);
+  }
+
   // 3. Getters
   get ticketCode(): string { return this._ticketCode.value; }
   get eventId(): string { return this._eventId; }
