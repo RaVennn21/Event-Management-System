@@ -17,6 +17,11 @@ export class TicketStatus {
     return this._value;
   }
 
+  // Reconstitute from persistence (trusted data, no validation)
+  public static reconstitute(statusStr: string): TicketStatus {
+    return new TicketStatus(statusStr as ValidStatuses);
+  }
+
   // Factory method dengan VALIDASI RUNTIME
   public static create(statusStr: string): TicketStatus {
     if (!statusStr || statusStr.trim() === '') {
