@@ -5,6 +5,8 @@ import { PublishEventCommand } from './application/commands/publish-event.comman
 import { CancelEventCommand } from './application/commands/cancel-event.command';
 import { GetAvailableEventsQuery } from './application/queries/get-available-events.query';
 import { GetEventDetailsQuery } from './application/queries/get-event-details.query';
+import { CreateEventRequestDto } from './presentation/dtos/create-event.request.dto';
+import { GetAvailableEventsRequestDto } from './presentation/dtos/get-available-events.request.dto';
 
 @Controller('events')
 export class EventController {
@@ -14,7 +16,7 @@ export class EventController {
   ) {}
 
   @Post()
-  async createEvent(@Body() payload: any) {
+  async createEvent(@Body() payload: CreateEventRequestDto) {
     return this.commandBus.execute(new CreateEventCommand(payload));
   }
 
@@ -30,11 +32,10 @@ export class EventController {
 
   @Get()
   async getAvailableEvents(
-    @Query('date') date?: string,
-    @Query('location') location?: string,
+    @Query() queryParams: GetAvailableEventsRequestDto,
   ) {
-    const parsedDate = date ? new Date(date) : undefined;
-    return this.queryBus.execute(new GetAvailableEventsQuery(parsedDate, location));
+    const parsedDate = queryParams.date ? new Date(queryParams.date) : undefined;
+    return this.queryBus.execute(new GetAvailableEventsQuery(parsedDate, queryParams.location));
   }
 
   @Get(':id')
