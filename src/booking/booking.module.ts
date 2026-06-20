@@ -6,6 +6,8 @@ import { ExpireBookingCommandHandler } from './application/commands/expire-booki
 import { I_BOOKING_REPOSITORY } from './application/interfaces/booking.repository.interface';
 import { PrismaBookingRepository } from './infrastructure/repositories/prisma-booking.repository';
 
+import { BookingController } from './booking.controller';
+
 const CommandHandlers = [
   CreateBookingCommandHandler,
   PayBookingCommandHandler,
@@ -14,6 +16,7 @@ const CommandHandlers = [
 
 @Module({
   imports: [CqrsModule],
+  controllers: [BookingController],
   providers: [
     ...CommandHandlers,
     {
