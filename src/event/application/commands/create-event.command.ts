@@ -1,3 +1,10 @@
 export class CreateEventCommand {
-  constructor(public readonly payload: any) {}
+  constructor(
+    public readonly name: string,
+    public readonly description: string,
+    public readonly startDate: Date,
+    public readonly endDate: Date,
+    public readonly location: string,
+    public readonly maximumCapacity: number,
+  ) {}
 }

@@ -16,8 +16,17 @@ export class EventController {
   ) {}
 
   @Post()
-  async createEvent(@Body() payload: CreateEventRequestDto) {
-    return this.commandBus.execute(new CreateEventCommand(payload));
+  async createEvent(@Body() dto: CreateEventRequestDto) {
+    return this.commandBus.execute(
+      new CreateEventCommand(
+        dto.name,
+        dto.description,
+        dto.startDate,
+        dto.endDate,
+        dto.location,
+        dto.maximumCapacity,
+      ),
+    );
   }
 
   @Post(':id/publish')
@@ -31,11 +40,10 @@ export class EventController {
   }
 
   @Get()
-  async getAvailableEvents(
-    @Query() queryParams: GetAvailableEventsRequestDto,
-  ) {
-    const parsedDate = queryParams.date ? new Date(queryParams.date) : undefined;
-    return this.queryBus.execute(new GetAvailableEventsQuery(parsedDate, queryParams.location));
+  async getAvailableEvents(@Query() dto: GetAvailableEventsRequestDto) {
+    return this.queryBus.execute(
+      new GetAvailableEventsQuery(dto.date, dto.location),
+    );
   }
 
   @Get(':id')

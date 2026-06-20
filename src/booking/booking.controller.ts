@@ -10,25 +10,21 @@ export class BookingController {
   constructor(private readonly commandBus: CommandBus) {}
 
   @Post()
-  async createBooking(@Body() payload: CreateBookingRequestDto) {
+  async createBooking(@Body() dto: CreateBookingRequestDto) {
     return this.commandBus.execute(
       new CreateBookingCommand(
-        payload.eventId,
-        payload.ticketCategoryId,
-        payload.customerId,
-        payload.quantity,
+        dto.eventId,
+        dto.ticketCategoryId,
+        dto.quantity,
+        'dummy-customer-id',
       ),
     );
   }
 
   @Post(':id/pay')
-  async payBooking(@Param('id') id: string, @Body() payload: PayBookingRequestDto) {
+  async payBooking(@Param('id') id: string, @Body() dto: PayBookingRequestDto) {
     return this.commandBus.execute(
-      new PayBookingCommand(
-        id,
-        payload.amount,
-        payload.currency,
-      ),
+      new PayBookingCommand(id, dto.amount, dto.currency),
     );
   }
 }
