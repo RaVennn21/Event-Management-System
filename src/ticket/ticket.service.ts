@@ -25,7 +25,8 @@ export class TicketService {
       });
 
       // 3. Eksekusi Domain Behavior
-      ticket.checkIn(eventId);
+      const dummyDate = new Date();
+      ticket.checkIn(eventId, dummyDate, dummyDate);
 
       // 4. Save ke database (simulasi)
       // await this.ticketRepo.save(ticket);

@@ -1,4 +1,4 @@
-import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { CommandHandler, ICommandHandler, EventPublisher } from '@nestjs/cqrs';
 import { Inject } from '@nestjs/common';
 import { CreateBookingCommand } from './create-booking.command';
 import { Booking } from '../../domain/entities/booking.aggregate-root';
@@ -15,6 +15,7 @@ export class CreateBookingCommandHandler implements ICommandHandler<CreateBookin
     private readonly bookingRepository: IBookingRepository,
     @Inject(I_EVENT_REPOSITORY)
     private readonly eventRepository: IEventRepository,
+    private readonly publisher: EventPublisher,
   ) {}
 
   async execute(command: CreateBookingCommand): Promise<string> {
@@ -68,8 +69,11 @@ export class CreateBookingCommandHandler implements ICommandHandler<CreateBookin
       category.price
     );
 
-    await this.bookingRepository.save(booking);
+    const bookingModel = this.publisher.mergeObjectContext(booking);
 
-    return booking.id;
+    await this.bookingRepository.save(bookingModel);
+    bookingModel.commit();
+
+    return bookingModel.id;
   }
 }

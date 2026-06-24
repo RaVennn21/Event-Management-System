@@ -1,4 +1,4 @@
-import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { CommandHandler, ICommandHandler, EventPublisher } from '@nestjs/cqrs';
 import { Inject } from '@nestjs/common';
 import { ExpireBookingCommand } from './expire-booking.command';
 import { I_BOOKING_REPOSITORY } from '../interfaces/booking.repository.interface';
@@ -9,6 +9,7 @@ export class ExpireBookingCommandHandler implements ICommandHandler<ExpireBookin
   constructor(
     @Inject(I_BOOKING_REPOSITORY)
     private readonly bookingRepository: IBookingRepository,
+    private readonly publisher: EventPublisher,
   ) {}
 
   async execute(command: ExpireBookingCommand): Promise<void> {
@@ -17,9 +18,12 @@ export class ExpireBookingCommandHandler implements ICommandHandler<ExpireBookin
       throw new Error('Booking not found.');
     }
 
-    const currentTime = new Date();
-    booking.expire(currentTime);
+    const bookingModel = this.publisher.mergeObjectContext(booking);
 
-    await this.bookingRepository.save(booking);
+    const currentTime = new Date();
+    bookingModel.expire(currentTime);
+
+    await this.bookingRepository.save(bookingModel);
+    bookingModel.commit();
   }
 }

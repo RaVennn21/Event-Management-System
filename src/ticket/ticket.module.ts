@@ -5,9 +5,10 @@ import { TicketService } from './ticket.service';
 import { CheckInTicketHandler } from './application/commands/check-in-ticket.handler';
 import { ViewPurchasedTicketsHandler } from './application/queries/view-purchased-tickets.handler';
 import { PrismaTicketRepository } from './infrastructure/repositories/prisma-ticket.repository';
+import { EventModule } from '../event/event.module';
 
 @Module({
-  imports: [CqrsModule],
+  imports: [CqrsModule, EventModule],
   controllers: [TicketController],
   providers: [
     TicketService,

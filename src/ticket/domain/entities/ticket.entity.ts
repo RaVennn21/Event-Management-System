@@ -39,7 +39,7 @@ export class TicketEntity {
   get status(): TicketStatus { return this._status; }
 
   // 4. Domain Behaviors
-  public checkIn(eventId: string): void {
+  public checkIn(eventId: string, eventDate: Date, currentDate: Date): void {
     if (this._status.is(ValidStatuses.CHECKED_IN)) {
       throw new Error('Ticket has already been used');
     }
@@ -54,6 +54,15 @@ export class TicketEntity {
 
     if (this._eventId !== eventId) {
       throw new Error('Ticket does not match the event');
+    }
+
+    const isSameDay =
+      eventDate.getFullYear() === currentDate.getFullYear() &&
+      eventDate.getMonth() === currentDate.getMonth() &&
+      eventDate.getDate() === currentDate.getDate();
+
+    if (!isSameDay) {
+      throw new Error('Ticket check-in is only allowed on the exact event day');
     }
 
     this._status = TicketStatus.create(ValidStatuses.CHECKED_IN);

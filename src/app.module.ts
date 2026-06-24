@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { EventModule } from './event/event.module';
@@ -9,7 +10,15 @@ import { AuthModule } from './auth/auth.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
-  imports: [EventModule, BookingModule, TicketModule, RefundModule, AuthModule, PrismaModule],
+  imports: [
+    ScheduleModule.forRoot(),
+    EventModule, 
+    BookingModule, 
+    TicketModule, 
+    RefundModule, 
+    AuthModule, 
+    PrismaModule
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

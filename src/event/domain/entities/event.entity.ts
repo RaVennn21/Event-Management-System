@@ -8,11 +8,13 @@ import { TicketCategoryCreated } from '../events/ticket-category-created.domain-
 import { TicketCategoryDisabled } from '../events/ticket-category-disabled.domain-event';
 import { EventCancelled } from '../events/event-cancelled.domain-event';
 
+import { AggregateRoot } from '@nestjs/cqrs';
+
 export class EventCreated {
   constructor(public readonly eventId: string) { }
 }
 
-export class Event {
+export class Event extends AggregateRoot {
   private _id: string;
   private _name: string;
   private _description: string;
@@ -21,7 +23,6 @@ export class Event {
   private _maximumCapacity: EventCapacity;
   private _status: EventStatus;
   private _ticketCategories: TicketCategory[] = [];
-  private _domainEvents: any[] = [];
 
   private constructor(
     id: string,
@@ -32,6 +33,7 @@ export class Event {
     maximumCapacity: EventCapacity,
     status: EventStatus
   ) {
+    super();
     this._id = id;
     this._name = name;
     this._description = description;
@@ -64,7 +66,7 @@ export class Event {
       status,
     );
 
-    event.addDomainEvent(new EventCreated(id));
+    event.apply(new EventCreated(id));
 
     return event;
   }
@@ -111,7 +113,7 @@ export class Event {
 
     this._status = this._status.publish();
 
-    this.addDomainEvent(new EventPublished(this.id));
+    this.apply(new EventPublished(this.id));
   }
 
   public cancel(): void {
@@ -123,7 +125,7 @@ export class Event {
       }
     });
 
-    this.addDomainEvent(new EventCancelled(this.id));
+    this.apply(new EventCancelled(this.id));
   }
 
   public addTicketCategory(
@@ -153,7 +155,7 @@ export class Event {
 
     this._ticketCategories.push(newCategory);
 
-    this.addDomainEvent(new TicketCategoryCreated(this.id, newCategory.id));
+    this.apply(new TicketCategoryCreated(this.id, newCategory.id));
   }
 
   public disableTicketCategory(categoryId: string): void {
@@ -168,7 +170,7 @@ export class Event {
 
     category.disable();
 
-    this.addDomainEvent(new TicketCategoryDisabled(this.id, category.id));
+    this.apply(new TicketCategoryDisabled(this.id, category.id));
   }
 
   get id(): string { return this._id; }
@@ -176,14 +178,5 @@ export class Event {
   get capacity(): number { return this._maximumCapacity.value; }
   get status(): EventStatus { return this._status; }
   get ticketCategories(): TicketCategory[] { return [...this._ticketCategories]; }
-  get domainEvents(): any[] { return [...this._domainEvents]; }
-
-  private addDomainEvent(domainEvent: any): void {
-    this._domainEvents.push(domainEvent);
-  }
-
-  public clearDomainEvents(): void {
-    this._domainEvents = [];
-  }
 
 }

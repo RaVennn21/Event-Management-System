@@ -81,4 +81,18 @@ export class PrismaBookingRepository implements IBookingRepository {
 
     return BookingMapper.toDomain(record);
   }
+
+  async findExpiredPendingBookings(currentTime: Date): Promise<Booking[]> {
+    const records = await this.prisma.booking.findMany({
+      where: {
+        status: 'PendingPayment',
+        paymentDeadline: {
+          lt: currentTime,
+        },
+      },
+      include: { tickets: true },
+    });
+
+    return records.map(record => BookingMapper.toDomain(record));
+  }
 }

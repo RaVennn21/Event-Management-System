@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto';
+import { AggregateRoot } from '@nestjs/cqrs';
 import { BookingStatus, BookingStatusEnum } from '../value-objects/booking-status.value-object';
 import { TicketReserved } from '../events/ticket-reserved.domain-event';
 import { BookingPaid } from '../events/booking-paid.domain-event';
@@ -6,7 +7,7 @@ import { BookingExpired } from '../events/booking-expired.domain-event';
 import { Ticket } from './ticket.entity';
 import { Money } from '../../../event/domain/value-objects/money.value-object';
 
-export class Booking {
+export class Booking extends AggregateRoot {
   private _id: string;
   private _eventId: string;
   private _ticketCategoryId: string;
@@ -17,7 +18,6 @@ export class Booking {
   private _paymentDeadline: Date;
   private _totalPrice: Money;
   private _tickets: Ticket[] = [];
-  private _domainEvents: any[] = [];
 
   private constructor(
     id: string,
@@ -30,6 +30,7 @@ export class Booking {
     paymentDeadline: Date,
     totalPrice: Money
   ) {
+    super();
     this._id = id;
     this._eventId = eventId;
     this._ticketCategoryId = ticketCategoryId;
@@ -69,7 +70,7 @@ export class Booking {
       totalPrice
     );
 
-    booking.addDomainEvent(
+    booking.apply(
       new TicketReserved(
         id,
         eventId,
@@ -124,7 +125,6 @@ export class Booking {
   get paymentDeadline(): Date { return this._paymentDeadline; }
   get totalPrice(): Money { return this._totalPrice; }
   get tickets(): Ticket[] { return [...this._tickets]; }
-  get domainEvents(): any[] { return [...this._domainEvents]; }
 
   public pay(paymentAmount: Money, currentTime: Date): void {
     if (this._status.value !== BookingStatusEnum.PENDING_PAYMENT) {
@@ -145,7 +145,7 @@ export class Booking {
       this._tickets.push(Ticket.issue());
     }
 
-    this.addDomainEvent(new BookingPaid(this.id));
+    this.apply(new BookingPaid(this.id));
   }
 
   public expire(currentTime: Date): void {
@@ -159,7 +159,7 @@ export class Booking {
 
     this._status = BookingStatus.createExpired();
 
-    this.addDomainEvent(
+    this.apply(
       new BookingExpired(
         this.id,
         this.eventId,
@@ -167,13 +167,5 @@ export class Booking {
         this.quantity
       )
     );
-  }
-
-  private addDomainEvent(domainEvent: any): void {
-    this._domainEvents.push(domainEvent);
-  }
-
-  public clearDomainEvents(): void {
-    this._domainEvents = [];
   }
 }

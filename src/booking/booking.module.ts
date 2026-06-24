@@ -5,6 +5,9 @@ import { PayBookingCommandHandler } from './application/commands/pay-booking.han
 import { ExpireBookingCommandHandler } from './application/commands/expire-booking.handler';
 import { I_BOOKING_REPOSITORY } from './application/interfaces/booking.repository.interface';
 import { PrismaBookingRepository } from './infrastructure/repositories/prisma-booking.repository';
+import { BookingExpiryCron } from './application/services/booking-expiry.cron';
+import { I_PAYMENT_GATEWAY } from './application/interfaces/payment-gateway.interface';
+import { DummyPaymentGateway } from './infrastructure/services/dummy-payment-gateway.service';
 
 import { BookingController } from './booking.controller';
 
@@ -21,9 +24,14 @@ const CommandHandlers = [
   controllers: [BookingController],
   providers: [
     ...CommandHandlers,
+    BookingExpiryCron,
     {
       provide: I_BOOKING_REPOSITORY,
       useClass: PrismaBookingRepository,
+    },
+    {
+      provide: I_PAYMENT_GATEWAY,
+      useClass: DummyPaymentGateway,
     },
   ],
 })
