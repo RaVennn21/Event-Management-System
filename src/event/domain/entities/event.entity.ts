@@ -85,7 +85,7 @@ export class Event extends AggregateRoot {
     const schedule = EventSchedule.create(startDate, endDate);
     const capacity = EventCapacity.create(maximumCapacity);
     const status = EventStatus.reconstitute(statusValue);
-    
+
     const event = new Event(
       id,
       name,
@@ -95,15 +95,19 @@ export class Event extends AggregateRoot {
       capacity,
       status
     );
-    
+
     event._ticketCategories = ticketCategories;
     return event;
   }
 
-  public publish(): void {
+  public publishEvent(): void {
+    if (!this._ticketCategories || this._ticketCategories.length === 0) {
+      throw new Error("Cannot publish an event without at least one active ticket category.");
+    }
+
     const activeCategories = this._ticketCategories.filter(tc => tc.isActive);
     if (activeCategories.length === 0) {
-      throw new Error('Event tidak bisa dipublish karena tidak memiliki kategori tiket yang aktif.');
+      throw new Error('Cannot publish an event without at least one active ticket category.');
     }
 
     const totalQuota = this._ticketCategories.reduce((sum, tc) => sum + tc.quota, 0);

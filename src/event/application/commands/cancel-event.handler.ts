@@ -13,16 +13,16 @@ export class CancelEventCommandHandler implements ICommandHandler<CancelEventCom
   ) {}
 
   async execute(command: CancelEventCommand): Promise<void> {
-    const event = await this.eventRepository.findById(command.id);
+    let event = await this.eventRepository.findById(command.id);
     if (!event) {
       throw new NotFoundException(`Event with ID ${command.id} not found`);
     }
 
-    const eventModel = this.publisher.mergeObjectContext(event);
+    event = this.publisher.mergeObjectContext(event);
 
-    eventModel.cancel();
+    event.cancel();
 
-    await this.eventRepository.save(eventModel);
-    eventModel.commit();
+    await this.eventRepository.save(event);
+    event.commit();
   }
 }
