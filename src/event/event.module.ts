@@ -9,7 +9,12 @@ import { PrismaEventQueryRepository } from './infrastructure/repositories/prisma
 import { GetAvailableEventsHandler } from './application/queries/get-available-events.handler';
 import { GetEventDetailsHandler } from './application/queries/get-event-details.handler';
 
+import { CreateEventCommandHandler } from './application/commands/create-event.handler';
+import { PublishEventCommandHandler } from './application/commands/publish-event.handler';
+import { CancelEventCommandHandler } from './application/commands/cancel-event.handler';
+
 const QueryHandlers = [GetAvailableEventsHandler, GetEventDetailsHandler];
+const CommandHandlers = [CreateEventCommandHandler, PublishEventCommandHandler, CancelEventCommandHandler];
 
 @Module({
   imports: [CqrsModule],
@@ -17,6 +22,7 @@ const QueryHandlers = [GetAvailableEventsHandler, GetEventDetailsHandler];
   providers: [
     EventService,
     ...QueryHandlers,
+    ...CommandHandlers,
     {
       provide: I_EVENT_REPOSITORY,
       useClass: PrismaEventRepository,
