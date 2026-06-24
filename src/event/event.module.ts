@@ -26,5 +26,6 @@ const QueryHandlers = [GetAvailableEventsHandler, GetEventDetailsHandler];
       useClass: PrismaEventQueryRepository,
     },
   ],
+  exports: [I_EVENT_REPOSITORY],
 })
 export class EventModule {}

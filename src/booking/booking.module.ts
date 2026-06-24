@@ -8,6 +8,8 @@ import { PrismaBookingRepository } from './infrastructure/repositories/prisma-bo
 
 import { BookingController } from './booking.controller';
 
+import { EventModule } from '../event/event.module';
+
 const CommandHandlers = [
   CreateBookingCommandHandler,
   PayBookingCommandHandler,
@@ -15,7 +17,7 @@ const CommandHandlers = [
 ];
 
 @Module({
-  imports: [CqrsModule],
+  imports: [CqrsModule, EventModule],
   controllers: [BookingController],
   providers: [
     ...CommandHandlers,
